@@ -1,40 +1,45 @@
 {% extends 'base.html' %}
 
 {% block content %}
-  <h3>Список акций</h3>
-
-  <table class="table">
-    <thead>
-      <tr>
-        <th>Логотип</th>
-        <th>Тикер</th>
-        <th>Компания</th>
-        <th>Последняя цена</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-    {% for stock in stocks %}
-      <tr>
-        <td>
-          {% if stock.logo %}
-            <img src="{{ stock.logo.url }}" width="40" alt="{{ stock.ticker }}" />
-          {% else %}
-            —
-          {% endif %}
-        </td>
-        <td>{{ stock.ticker }}</td>
-        <td>{{ stock.name }}</td>
-        <td>
-          {{ stock.get_random_price }}{{ stock.currency.sign }}
-        </td>
-        <td>
-          <a href="{% url 'stock:detail' stock.pk %}">Купить/Продать</a>
-        </td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="5">Пока нет акций</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
+  <div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+      <h4 class="mb-0">Список акций</h4>
+    </div>
+    <div class="card-body">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Логотип</th>
+            <th>Тикер</th>
+            <th>Компания</th>
+            <th>Последняя цена</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for stock in stocks %}
+            <tr>
+              <td>
+                {% if stock.logo %}
+                  <img src="{{ stock.logo.url }}" width="40" alt="{{ stock.ticker }}" class="rounded">
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td><strong>{{ stock.ticker }}</strong></td>
+              <td>{{ stock.name }}</td>
+              <td>{{ stock.get_random_price|floatformat:2 }}{{ stock.currency.sign }}</td>
+              <td>
+                <a href="{% url 'stock:detail' stock.pk %}" class="btn btn-sm btn-outline-primary">
+                  Купить / Продать
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-center text-muted">Пока нет акций</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 {% endblock %}

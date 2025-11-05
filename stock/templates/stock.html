@@ -1,50 +1,53 @@
 {% extends 'base.html' %}
 {% block content %}
-  <div>
-    Акции {{ stock.name }} ({{ stock.ticker }})
-    {% if stock.logo %}<img src="{{ stock.logo.url }}" width="40">{% endif %}
-  </div>
+  <div class="card shadow-sm">
+    <div class="card-header bg-info text-white d-flex align-items-center">
+      {% if stock.logo %}
+        <img src="{{ stock.logo.url }}" width="40" class="me-2 rounded">
+      {% endif %}
+      <h5 class="mb-0">{{ stock.name }} ({{ stock.ticker }})</h5>
+    </div>
+    <div class="card-body">
 
-  <div style="margin-top: 16px;">
-    <h4>Купить</h4>
-    <form method="POST" action="{% url 'stock:buy' stock.pk %}">
-      {% csrf_token %}
-
-      {# важное место — показываем не-полевые ошибки #}
       {% if form.non_field_errors %}
-        <ul class="errorlist">
-          {% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}
-        </ul>
+        <div class="alert alert-danger">
+          {% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}
+        </div>
       {% endif %}
 
-      {# можно отрисовать поля по отдельности, чтобы показать ошибки по полям #}
-      <div>
-        {{ form.amount.label_tag }} {{ form.amount }}
-        {% if form.amount.errors %}
-          <ul class="errorlist">{% for e in form.amount.errors %}<li>{{ e }}</li>{% endfor %}</ul>
-        {% endif %}
+      <div class="row">
+        <div class="col-md-6">
+          <h5>Купить</h5>
+          <form method="POST" action="{% url 'stock:buy' stock.pk %}" class="mb-3">
+            {% csrf_token %}
+            <div class="mb-3">
+              {{ form.amount.label_tag }} {{ form.amount }}
+              {% if form.amount.errors %}
+                <div class="text-danger small">{% for e in form.amount.errors %}{{ e }}{% endfor %}</div>
+              {% endif %}
+            </div>
+            <div class="mb-3">
+              {{ form.price.label_tag }} {{ form.price }}
+              {% if form.price.errors %}
+                <div class="text-danger small">{% for e in form.price.errors %}{{ e }}{% endfor %}</div>
+              {% endif %}
+            </div>
+            <button type="submit" class="btn btn-success">Купить</button>
+          </form>
+        </div>
+
+        <div class="col-md-6">
+          <h5>Продать</h5>
+          <form method="POST" action="{% url 'stock:sell' stock.pk %}">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-danger">Продать</button>
+          </form>
+        </div>
       </div>
-      <div>
-        {{ form.price.label_tag }} {{ form.price }}
-        {% if form.price.errors %}
-          <ul class="errorlist">{% for e in form.price.errors %}<li>{{ e }}</li>{% endfor %}</ul>
-        {% endif %}
-      </div>
-
-      <button type="submit">Купить</button>
-    </form>
-  </div>
-
-  <div style="margin-top: 24px;">
-    <h4>Продать</h4>
-    <form method="POST" action="{% url 'stock:sell' stock.pk %}">
-      {% csrf_token %}
-      {{ form }}
-      <button type="submit">Продать</button>
-    </form>
-  </div>
-
-  <div style="margin-top: 24px;">
-    <a href="{% url 'stock:list' %}">Назад к списку</a>
+    </div>
+    <div class="card-footer text-end">
+      <a href="{% url 'stock:list' %}" class="btn btn-outline-secondary btn-sm">Назад к списку</a>
+    </div>
   </div>
 {% endblock %}

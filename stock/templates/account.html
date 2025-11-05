@@ -1,18 +1,57 @@
 {% extends 'base.html' %}
 {% block content %}
-    <div>
-        <h4>Денежные средства</h4>
-        {% for acc_currency in currencies %}
-            <div>{{ acc_currency.amount }}{{ acc_currency.sign }}</div>
-        {% endfor %}
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-success text-white">
+      <h5 class="mb-0">Денежные средства</h5>
     </div>
-    <div>
-        <h4>Акции</h4>
-        {% for acc_stock in stocks %}
-            <div>{{ acc_stock.ticker }} - {{ acc_stock.amount }} - {{ acc_stock.avg }}</div>
-        {% endfor %}
+    <div class="card-body">
+      {% if currencies %}
+        <table class="table table-borderless">
+          <tbody>
+            {% for acc_currency in currencies %}
+              <tr>
+                <td>{{ acc_currency.sign }}</td>
+                <td><strong>{{ acc_currency.amount }}</strong></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="text-muted">Нет средств на счетах</p>
+      {% endif %}
     </div>
-    <div>
-        <a href="{% url 'stock:list' %}">К списку акций</a>
+  </div>
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0">Акции</h5>
     </div>
+    <div class="card-body">
+      {% if stocks %}
+        <table class="table">
+          <thead class="table-light">
+            <tr>
+              <th>Тикер</th>
+              <th>Количество</th>
+              <th>Средняя цена</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for acc_stock in stocks %}
+              <tr>
+                <td><strong>{{ acc_stock.ticker }}</strong></td>
+                <td>{{ acc_stock.amount }}</td>
+                <td>{{ acc_stock.avg }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="text-muted">Нет купленных акций</p>
+      {% endif %}
+    </div>
+    <div class="card-footer text-end">
+      <a href="{% url 'stock:list' %}" class="btn btn-outline-secondary btn-sm">К списку акций</a>
+    </div>
+  </div>
 {% endblock %}

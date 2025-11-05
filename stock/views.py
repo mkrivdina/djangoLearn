@@ -107,16 +107,12 @@ def account(request):
 def stock_sell(request, pk):
     if request.method != "POST":
         return redirect('stock:detail', pk=pk)
-
     stock = get_object_or_404(Stock, pk=pk)
     form = BuySellForm(request.POST)
-
     if form.is_valid():
         amount = form.cleaned_data['amount']
         price = form.cleaned_data['price']
-        sell_income = price * amount  # Decimal
-
-        # позиции по акции
+        sell_income = price * amount
         try:
             acc_stock = AccountStock.objects.get(account=request.user.account, stock=stock)
         except AccountStock.DoesNotExist:
@@ -130,26 +126,16 @@ def stock_sell(request, pk):
                     currency=stock.currency,
                     defaults={'amount': 0}
                 )
-
-                # уменьшаем количество акций
                 acc_stock.amount = acc_stock.amount - amount
-                # средняя цена покупки обычно не меняется при частичной продаже;
-                # если количество стало 0 — можем обнулить среднюю
                 if acc_stock.amount == 0:
                     acc_stock.average_buy_cost = 0
-
-                # пополняем денежный счёт на сумму продажи
                 acc_currency.amount = acc_currency.amount + sell_income
-
                 acc_stock.save()
                 acc_currency.save()
-
-                # инвалидация кэша
                 cache.delete(f'currencies_{request.user.username}')
                 cache.delete(f'stocks_{request.user.username}')
 
                 return redirect('stock:list')
-
     context = {
         'stock': stock,
         'form': form
