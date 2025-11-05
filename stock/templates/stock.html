@@ -1,16 +1,50 @@
 {% extends 'base.html' %}
 {% block content %}
-    <div>
-        Акции {{ stock.name }} ({{ stock.ticker }}) <img src="{{ MEDIA_URL }}/{{ stock.logo }}" width="40" />
-    </div>
-    <div>
-        <form method="POST" action="{% url 'stock:buy' stock.pk %}">
-            {% csrf_token %}
-            {{ form }}
-            <button>Купить</button>
-        </form>
-    </div>
-    <div>
-        <a href="{% url 'stock:list' %}">Назад к списку</a>
-    </div>
+  <div>
+    Акции {{ stock.name }} ({{ stock.ticker }})
+    {% if stock.logo %}<img src="{{ stock.logo.url }}" width="40">{% endif %}
+  </div>
+
+  <div style="margin-top: 16px;">
+    <h4>Купить</h4>
+    <form method="POST" action="{% url 'stock:buy' stock.pk %}">
+      {% csrf_token %}
+
+      {# важное место — показываем не-полевые ошибки #}
+      {% if form.non_field_errors %}
+        <ul class="errorlist">
+          {% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+
+      {# можно отрисовать поля по отдельности, чтобы показать ошибки по полям #}
+      <div>
+        {{ form.amount.label_tag }} {{ form.amount }}
+        {% if form.amount.errors %}
+          <ul class="errorlist">{% for e in form.amount.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+      <div>
+        {{ form.price.label_tag }} {{ form.price }}
+        {% if form.price.errors %}
+          <ul class="errorlist">{% for e in form.price.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+
+      <button type="submit">Купить</button>
+    </form>
+  </div>
+
+  <div style="margin-top: 24px;">
+    <h4>Продать</h4>
+    <form method="POST" action="{% url 'stock:sell' stock.pk %}">
+      {% csrf_token %}
+      {{ form }}
+      <button type="submit">Продать</button>
+    </form>
+  </div>
+
+  <div style="margin-top: 24px;">
+    <a href="{% url 'stock:list' %}">Назад к списку</a>
+  </div>
 {% endblock %}

@@ -1,37 +1,40 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>List of Stocks</title>
-</head>
-<body>
-    {% extends 'base.html' %}
-    {% block content %}
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Логотип</th>
-                    <th>Тикер</th>
-                    <th>Компания</th>
-                    <th>Последняя цена</th>
-                </tr>
-            </thead>
-            <tbody>
-            {% for stock in stocks %}
-                <tr>
-                    <td>
-                        {% if stock.logo %}
-                        <img src="{{ MEDIA_URL }}/{{ stock.logo }}" width="40" /></td>
-                        {% endif %}
-                    <td>{{ stock.ticker }}</td>
-                    <td>{{ stock.name }}</td>
-                    <td>{{ stock.get_random_price }}{{ stock.currency.sign }}
-                        <a href="{% url 'stock:detail' stock.pk %}">Купить</a> <!-- ссылка на страницу с формой покупки -->
-                    </td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
-    {% endblock %}
-</body>
-</html>
+{% extends 'base.html' %}
+
+{% block content %}
+  <h3>Список акций</h3>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Логотип</th>
+        <th>Тикер</th>
+        <th>Компания</th>
+        <th>Последняя цена</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for stock in stocks %}
+      <tr>
+        <td>
+          {% if stock.logo %}
+            <img src="{{ stock.logo.url }}" width="40" alt="{{ stock.ticker }}" />
+          {% else %}
+            —
+          {% endif %}
+        </td>
+        <td>{{ stock.ticker }}</td>
+        <td>{{ stock.name }}</td>
+        <td>
+          {{ stock.get_random_price }}{{ stock.currency.sign }}
+        </td>
+        <td>
+          <a href="{% url 'stock:detail' stock.pk %}">Купить/Продать</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">Пока нет акций</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

@@ -9,12 +9,14 @@ from stock.forms import BuySellForm
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 
+
 def stock_list(request):
     stocks = Stock.objects.all()
     context = {
         'stocks': stocks,
     }
     return render(request, 'stocks.html', context)
+
 
 @login_required
 def stock_detail(request, pk):
@@ -99,3 +101,57 @@ def account(request):
     }
 
     return render(request, template_name='account.html', context=context)
+
+
+@login_required
+def stock_sell(request, pk):
+    if request.method != "POST":
+        return redirect('stock:detail', pk=pk)
+
+    stock = get_object_or_404(Stock, pk=pk)
+    form = BuySellForm(request.POST)
+
+    if form.is_valid():
+        amount = form.cleaned_data['amount']
+        price = form.cleaned_data['price']
+        sell_income = price * amount  # Decimal
+
+        # позиции по акции
+        try:
+            acc_stock = AccountStock.objects.get(account=request.user.account, stock=stock)
+        except AccountStock.DoesNotExist:
+            form.add_error(None, 'У вас нет этой акции на счёте')
+        else:
+            if acc_stock.amount < amount:
+                form.add_error(None, f'Нельзя продать {amount} шт — у вас только {acc_stock.amount}')
+            else:
+                acc_currency, _ = AccountCurrency.objects.get_or_create(
+                    account=request.user.account,
+                    currency=stock.currency,
+                    defaults={'amount': 0}
+                )
+
+                # уменьшаем количество акций
+                acc_stock.amount = acc_stock.amount - amount
+                # средняя цена покупки обычно не меняется при частичной продаже;
+                # если количество стало 0 — можем обнулить среднюю
+                if acc_stock.amount == 0:
+                    acc_stock.average_buy_cost = 0
+
+                # пополняем денежный счёт на сумму продажи
+                acc_currency.amount = acc_currency.amount + sell_income
+
+                acc_stock.save()
+                acc_currency.save()
+
+                # инвалидация кэша
+                cache.delete(f'currencies_{request.user.username}')
+                cache.delete(f'stocks_{request.user.username}')
+
+                return redirect('stock:list')
+
+    context = {
+        'stock': stock,
+        'form': form
+    }
+    return render(request, 'stock.html', context)
